@@ -1,25 +1,35 @@
 "use client";
 
-import ServiceTable from "@/components/ServiceTable"; // use the table you shared
+import Navbar from "@/components/NavBarUI";
+import PharmacySummary from "@/components/PharmacySummary";
 import { patientProfiles } from "@/lib/mockPatientProfile";
 import { mockPatientWithUser } from "@/lib/mockPatientWithUser";
-import { services } from "@/lib/mockService"; // assuming this is your mockService
+import { prescriptions } from "@/lib/mockPrescription";
+import { prescriptionItems } from "@/lib/mockPrescriptionItem";
+import DrugTable from "@/components/tables/DrugTable";
 
-export default function ServicePage() {
+export default function PharmacyPage() {
   const patient = mockPatientWithUser[0];
   const patientProfile = patientProfiles.find((p) => p.id === patient.id);
 
+  const patientPrescriptions = prescriptions.filter(
+    (p) => p.patientId === patient.id
+  );
+
+  const latestPrescription = patientPrescriptions[0];
+
+  const relatedItems = prescriptionItems.filter(
+    (item) => item.prescriptionId === latestPrescription?.id
+  );
+
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
+    <div className="min-h-screen bg-gradient-to-r from-green-50 to-white text-gray-900">
       {/* Header */}
-      <header className="bg-green-900 text-white py-6 shadow-md">
-        <div className="max-w-5xl mx-auto px-4">
-          <h1 className="text-2xl font-bold">💚 Her Hospital</h1>
-          <p className="text-sm text-gray-200">Medical Services</p>
-        </div>
+      <header className="sticky top-0">
+        <Navbar />
       </header>
 
-      {/* Main */}
+      {/* Main Content */}
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         {/* Patient Info */}
         <section className="bg-white p-6 rounded-xl shadow-md border">
@@ -55,28 +65,42 @@ export default function ServicePage() {
               <p className="text-gray-500">Address</p>
               <p className="font-medium">{patientProfile?.address}</p>
             </div>
+            <div>
+              <p className="text-gray-500">Latest Prescription</p>
+              <p className="font-medium">
+                {latestPrescription
+                  ? new Date(latestPrescription.createdAt).toLocaleDateString()
+                  : "-"}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-500">Prescribing Doctor</p>
+              <p className="font-medium">Dr. Smith</p>
+            </div>
           </div>
         </section>
 
-        {/* Services Table */}
-        <section className="bg-white p-6 rounded-xl shadow-md border">
-          <h2 className="text-lg font-semibold text-green-900 mb-4">
-            Service Transactions
-          </h2>
-          <ServiceTable />
+        {/* Prescription Items */}
+        <section>
+          <DrugTable medicalRecordId={latestPrescription?.id} />
+        </section>
+
+        {/* Prescription Summary */}
+        <section>
+          <PharmacySummary prescriptionId={latestPrescription?.id} />
         </section>
 
         {/* Action */}
         <section className="bg-white p-6 rounded-xl shadow-md border">
           <h2 className="text-lg font-semibold text-green-900 mb-4">
-            Service Action
+            Pharmacy Action
           </h2>
           <p className="text-sm text-gray-600 mb-4">
-            Please confirm the services have been provided to the patient.
+            Please confirm the prescription has been dispensed to the patient.
           </p>
           <div className="flex justify-end">
             <button className="bg-green-900 text-white px-6 py-2 rounded-lg hover:bg-green-800 shadow-md">
-              Confirm Services
+              Confirm Dispense
             </button>
           </div>
         </section>

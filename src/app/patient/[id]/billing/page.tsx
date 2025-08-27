@@ -1,26 +1,16 @@
 "use client";
 
-import Navbar from "@/components/NavBar";
+import Navbar from "@/components/NavBarUI";
 import PatientPayment from "@/components/PatientPayment";
-import PaymentDetails from "@/components/PaymentDetails";
+import PaymentDetails from "@/components/tables/PaymentDetails";
 import PaymentMethod from "@/components/PaymentMethod";
-import { patientProfiles } from "@/lib/mockPatientProfile";
 import { mockPatientWithUser } from "@/lib/mockPatientWithUser";
 import { payments } from "@/lib/mockPayment";
 import { paymentItems } from "@/lib/mockPaymentItem";
 
 export default function BillingPage() {
   const patient = mockPatientWithUser[0];
-  // const patientProfile = patientProfiles.find((p) => p.id === patient.id);
-
-  // // Get all payments for this patient
-  // const patientPayments = payments.filter((p) => p.patientId === patient.id);
-
-  // // Take the latest payment (assume ordered by paymentDate descending)
-  // // const latestPayment = patientPayments.sort(
-  // //   (a, b) => new Date(b.paymentDate).getTime() - new Date(a.paymentDate).getTime()
-  // // )[0];
-
+  
   return (
     <div className="min-h-screen bg-gradient-to-r from-green-50 to-white text-gray-900">
       {/* Header */}

@@ -13,17 +13,22 @@ export const menuItem: MenuProps[] = [
     },
     { 
         id : 3,
-        name: 'Services', 
-        path: '/services' 
+        name: 'Records', 
+        path: '/trialrecords' 
     },
     { 
         id : 4,
+        name: 'Services', 
+        path: '/trialservice' 
+    },
+    { 
+        id : 5,
         name: 'Pharmacy', 
-        path: '/pharmacy'
+        path: '/trialpharmacy'
     },
     {
-        id : 5,
+        id : 6,
         name: 'Billing',
-        path: '/billing'
+        path: '/trialpayment'
     }
 ]

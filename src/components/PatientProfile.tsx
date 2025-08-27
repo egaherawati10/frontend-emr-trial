@@ -1,15 +1,9 @@
-"use client";
-
-import PharmacyTable from "@/components/DrugTable";
-import Navbar from "@/components/NavBar";
-import PharmacySummary from "@/components/PharmacySummary";
-import { medicines } from "@/lib/mockMedicine";
 import { patientProfiles } from "@/lib/mockPatientProfile";
 import { mockPatientWithUser } from "@/lib/mockPatientWithUser";
 import { prescriptions } from "@/lib/mockPrescription";
 import { prescriptionItems } from "@/lib/mockPrescriptionItem";
 
-export default function PharmacyPage() {
+export default function PatientProfile() {
   const patient = mockPatientWithUser[0];
   const patientProfile = patientProfiles.find((p) => p.id === patient.id);
 
@@ -20,22 +14,9 @@ export default function PharmacyPage() {
 
   // Take the latest prescription
   const latestPrescription = patientPrescriptions[0];
-
-  // Find related items
-  const relatedItems = prescriptionItems.filter(
-    (item) => item.prescriptionId === latestPrescription?.id
-  );
-
+  
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      {/* Header */}
-      <header className="sticky top-0">
-        <Navbar />
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-        {/* Patient Info */}
+    <div>
         <section className="bg-white p-6 rounded-xl shadow-md border">
           <h2 className="text-lg font-semibold text-green-900 mb-4">
             Patient Information
@@ -69,46 +50,8 @@ export default function PharmacyPage() {
               <p className="text-gray-500">Address</p>
               <p className="font-medium">{patientProfile?.address}</p>
             </div>
-            <div>
-              <p className="text-gray-500">Latest Prescription</p>
-              <p className="font-medium">
-                {latestPrescription
-                  ? new Date(latestPrescription.createdAt).toLocaleDateString()
-                  : "-"}
-              </p>
-            </div>
-            <div>
-              <p className="text-gray-500">Prescribing Doctor</p>
-              <p className="font-medium">Dr. Smith</p>
-            </div>
           </div>
         </section>
-
-        {/* Prescription Items */}
-        <section>
-          <PharmacyTable />
-        </section>
-
-        {/* Prescription Summary */}
-        <section>
-          <PharmacySummary prescriptionId={latestPrescription?.id} />
-        </section>
-
-        {/* Action */}
-        <section className="bg-white p-6 rounded-xl shadow-md border">
-          <h2 className="text-lg font-semibold text-green-900 mb-4">
-            Pharmacy Action
-          </h2>
-          <p className="text-sm text-gray-600 mb-4">
-            Please confirm the prescription has been dispensed to the patient.
-          </p>
-          <div className="flex justify-end">
-            <button className="bg-green-900 text-white px-6 py-2 rounded-lg hover:bg-green-800 shadow-md">
-              Confirm Dispense
-            </button>
-          </div>
-        </section>
-      </main>
     </div>
   );
 }

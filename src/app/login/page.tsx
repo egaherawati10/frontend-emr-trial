@@ -1,31 +1,71 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { mockUsers } from "@/lib/mockUsers";
+
+type LoginResponse = {
+  user: {
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+  };
+  accessToken?: string; // optional if you also set httpOnly cookie
+  message?: string;
+};
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? ""; // e.g. https://api.yourdomain.com
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
 
-    const user = mockUsers.find(
-      (u) => u.email === email && u.password === password
-    );
+    setError("");
+    setLoading(true);
 
-    if (!user) {
-      setError("Invalid email or password");
-      return;
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        // include cookies so server can set an HttpOnly session/JWT cookie
+        credentials: "include",
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (!res.ok) {
+        // try to read error payload
+        let message = `Login failed (${res.status})`;
+        try {
+          const j = await res.json();
+          message = j?.message ?? j?.error ?? message;
+        } catch {
+          /* ignore */
+        }
+        throw new Error(message);
+      }
+
+      const data: LoginResponse = await res.json();
+
+      // If your backend sets HttpOnly cookie, you don't need to store the token.
+      // If you also return user info, you can cache it for quick UI usage (optional):
+      if (data?.user) {
+        localStorage.setItem("me", JSON.stringify(data.user));
+      }
+
+      router.replace("/"); 
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unexpected error");
+    } finally {
+      setLoading(false);
     }
-
-    localStorage.setItem("user", JSON.stringify(user));
-
-    router.push("/profile");
   };
 
   return (
@@ -43,10 +83,11 @@ export default function LoginPage() {
         )}
 
         <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          type="username"
+          placeholder="Username"
+          value={username}
+          autoComplete="username"
+          onChange={(e) => setUsername(e.target.value)}
           required
           className="w-full px-4 py-2 mb-4 border border-gray-300 rounded-md"
         />
@@ -54,22 +95,37 @@ export default function LoginPage() {
           type="password"
           placeholder="Password"
           value={password}
+          autoComplete="current-password"
           onChange={(e) => setPassword(e.target.value)}
           required
           className="w-full px-4 py-2 mb-6 border border-gray-300 rounded-md"
         />
-        
+
         <button
           type="submit"
-          className="w-full bg-green-950 text-white py-2 rounded-md hover:bg-green-800"
+          disabled={loading}
+          className={`w-full text-white py-2 rounded-md ${
+            loading ? "bg-gray-400" : "bg-green-950 hover:bg-green-800"
+          }`}
         >
-          Login
+          {loading ? "Signing in..." : "Login"}
         </button>
 
-        {/* Register link */}
+        <div className="mt-3 text-right">
+          <Link
+            href="/forgot-password"
+            className="text-sm text-green-900 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         <p className="mt-4 text-center text-sm text-gray-600">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-green-950 font-medium hover:underline">
+          <Link
+            href="/register"
+            className="text-green-950 font-medium hover:underline"
+          >
             Register
           </Link>
         </p>

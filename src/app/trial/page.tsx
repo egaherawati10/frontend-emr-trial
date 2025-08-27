@@ -5,9 +5,11 @@ import { patientProfiles } from "@/lib/mockPatientProfile";
 import { mockPatientWithUser } from "@/lib/mockPatientWithUser";
 
 // Components
-import ServiceTable from "@/components/ServiceTable";
-import PharmacyTable from "@/components/DrugTable";
-import BillingPage from "../billing/page";
+import PaymentMethod from "@/components/PaymentMethod";
+import PaymentDetails from "@/components/tables/PaymentDetails";
+import { payments } from "@/lib/mockPayment";
+import { paymentItems } from "@/lib/mockPaymentItem";
+import DrugTable from "@/components/tables/DrugTable";
 
 export default function PatientVisitPage() {
   const [activeTab, setActiveTab] = useState<"service" | "pharmacy" | "billing">(
@@ -107,7 +109,7 @@ export default function PatientVisitPage() {
               <h2 className="text-lg font-semibold text-green-900 mb-4">
                 Medical Services
               </h2>
-              <ServiceTable />
+              {/* <ServiceTable /> */}
               <div className="flex justify-end mt-4">
                 <button
                   onClick={() => setActiveTab("pharmacy")}
@@ -124,7 +126,7 @@ export default function PatientVisitPage() {
               <h2 className="text-lg font-semibold text-green-900 mb-4">
                 Pharmacy Orders
               </h2>
-              <PharmacyTable />
+              {/* <DrugTable /> */}
               <div className="flex justify-between mt-4">
                 <button
                   onClick={() => setActiveTab("service")}
@@ -143,11 +145,22 @@ export default function PatientVisitPage() {
           )}
 
           {activeTab === "billing" && (
-            <>
+            <div className="mx-auto space-y-6">
               <h2 className="text-lg font-semibold text-green-900 mb-4">
                 Billing & Payments
               </h2>
-              <BillingPage />
+              {/* <section> */}
+                        <PaymentDetails
+                          patientId={patient.id}
+                          payments={payments}
+                          paymentItems={paymentItems}
+                        />
+                      {/* </section> */}
+              
+                      {/* Payment Method */}
+                      {/* <section> */}
+                        <PaymentMethod />
+                      {/* </section> */}
               <div className="flex justify-start mt-4">
                 <button
                   onClick={() => setActiveTab("pharmacy")}
@@ -156,7 +169,7 @@ export default function PatientVisitPage() {
                   ← Back to Pharmacy
                 </button>
               </div>
-            </>
+            </div>
           )}
         </section>
       </main>
